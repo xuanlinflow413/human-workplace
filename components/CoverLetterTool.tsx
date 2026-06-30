@@ -69,7 +69,16 @@ export default function CoverLetterTool() {
       }, 25000); // 25秒后清理，确保长轮询完成
       return () => clearTimeout(cleanupTimer);
     }
-  }, [syncCreditsAfterPayment, creditsBalance]);
+  }, [syncCreditsAfterPayment, creditsBalance, trackCheckoutSuccess, trackEntitlementActivated]);
+
+  const handleBuyCredits = useCallback(() => {
+    trackBuyCreditsClicked("cover_letter_header", "one_time");
+    setShowBuyModal(true);
+  }, [trackBuyCreditsClicked]);
+
+  const handleLogin = useCallback(() => {
+    window.location.href = getLoginUrl();
+  }, [getLoginUrl]);
 
   const handleGenerate = useCallback(async () => {
     if (!jd.trim()) return;
@@ -127,7 +136,7 @@ export default function CoverLetterTool() {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [jd, userDetail, tone, userName, refreshCredits]);
+  }, [jd, userDetail, tone, userName, user?.id, refreshCredits, trackGenerateClicked]);
 
   const handleRegenerate = useCallback(async () => {
     if (!user) return;
@@ -178,7 +187,7 @@ export default function CoverLetterTool() {
     } finally {
       setIsLoading(false);
     }
-  }, [jd, userDetail, tone, userName, user, refreshCredits]);
+  }, [jd, userDetail, tone, userName, user, refreshCredits, trackRegenerateClicked]);
 
   const handleTrySample = useCallback(() => {
     setJd(SAMPLE_JD);
@@ -236,7 +245,7 @@ export default function CoverLetterTool() {
                 </span>
               )}
               <button
-                onClick={() => setShowBuyModal(true)}
+                onClick={handleBuyCredits}
                 className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
               >
                 Buy Credits
@@ -246,9 +255,7 @@ export default function CoverLetterTool() {
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">Sign in to generate with AI</span>
               <button
-                onClick={() => {
-                  window.location.href = getLoginUrl();
-                }}
+                onClick={handleLogin}
                 className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
               >
                 <LogIn className="h-3 w-3" />
@@ -383,9 +390,7 @@ export default function CoverLetterTool() {
       <div className="mt-6">
         {!user ? (
           <button
-            onClick={() => {
-              window.location.href = getLoginUrl();
-            }}
+            onClick={handleLogin}
             className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
           >
             <LogIn className="h-4 w-4" />
@@ -491,7 +496,7 @@ export default function CoverLetterTool() {
             {user ? (
               <button
                 type="button"
-                onClick={() => setShowBuyModal(true)}
+                onClick={handleBuyCredits}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
               >
                 <Coins className="h-3.5 w-3.5" />
@@ -500,9 +505,7 @@ export default function CoverLetterTool() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  window.location.href = getLoginUrl();
-                }}
+                onClick={handleLogin}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
               >
                 <LogIn className="h-3.5 w-3.5" />

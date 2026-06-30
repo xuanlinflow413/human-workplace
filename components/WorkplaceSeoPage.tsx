@@ -1,9 +1,9 @@
-import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowRight, FileText } from "lucide-react";
 import SupportReplyTool from "@/components/SupportReplyTool";
 import EmailCapture from "@/components/EmailCapture";
+import TrackableLink from "@/components/TrackableLink";
 
 export type WorkplaceSeoPageConfig = {
   eyebrow: string;
@@ -42,13 +42,31 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground mb-5">{config.h1}</h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">{config.description}</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href={config.primaryCta.href} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-colors">
+              <TrackableLink
+                href={config.primaryCta.href}
+                cta="seo_primary_cta"
+                location="workplace_seo_hero"
+                eventProps={{
+                  page: config.h1,
+                  destination: config.primaryCta.href,
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
+              >
                 <span>{config.primaryCta.label}</span>
                 <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href={config.secondaryCta.href} className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+              </TrackableLink>
+              <TrackableLink
+                href={config.secondaryCta.href}
+                cta="seo_secondary_cta"
+                location="workplace_seo_hero"
+                eventProps={{
+                  page: config.h1,
+                  destination: config.secondaryCta.href,
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              >
                 {config.secondaryCta.label}
-              </Link>
+              </TrackableLink>
             </div>
           </div>
         </section>
@@ -158,10 +176,21 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
             <h2 className="text-lg font-semibold text-foreground mb-6">Related workplace templates</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {config.related.map((item) => (
-                <Link key={item.href} href={item.href} className="group rounded-xl border border-border bg-card p-5 hover:border-stone-300 hover:shadow-sm transition-all">
+                <TrackableLink
+                  key={item.href}
+                  href={item.href}
+                  cta="seo_related_template"
+                  location="workplace_seo_related"
+                  eventProps={{
+                    page: config.h1,
+                    destination: item.href,
+                    label: item.label,
+                  }}
+                  className="group rounded-xl border border-border bg-card p-5 hover:border-stone-300 hover:shadow-sm transition-all"
+                >
                   <h3 className="font-semibold text-foreground group-hover:text-stone-700 transition-colors">{item.label}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
-                </Link>
+                </TrackableLink>
               ))}
             </div>
           </div>
