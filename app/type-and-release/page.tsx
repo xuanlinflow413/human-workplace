@@ -238,9 +238,9 @@ export default function TypeAndReleasePage() {
                 <li>
                   <strong className="text-foreground">Before sending a resignation email:</strong>{" "}
                   Write the raw version first. Then use our{" "}
-                  <a href="/workplace/how-to-resign-gracefully/" className="text-foreground underline">
+                  <Link href="/workplace/how-to-resign-gracefully/" className="text-foreground underline">
                     resignation templates
-                  </a>{" "}
+                  </Link>{" "}
                   to craft the professional version.
                 </li>
                 <li>
@@ -250,16 +250,16 @@ export default function TypeAndReleasePage() {
                 <li>
                   <strong className="text-foreground">During burnout:</strong>{" "}
                   Express what you are feeling before deciding whether to request{" "}
-                  <a href="/workplace/email-template-for-burnout-leave/" className="text-foreground underline">
+                  <Link href="/workplace/email-template-for-burnout-leave/" className="text-foreground underline">
                     time off for burnout
-                  </a>.
+                  </Link>.
                 </li>
                 <li>
                   <strong className="text-foreground">When overwhelmed by workload:</strong>{" "}
                   Clarify your thoughts before{" "}
-                  <a href="/workplace/telling-your-boss-youre-overwhelmed/" className="text-foreground underline">
+                  <Link href="/workplace/telling-your-boss-youre-overwhelmed/" className="text-foreground underline">
                     talking to your manager
-                  </a>.
+                  </Link>.
                 </li>
               </ul>
 
@@ -343,17 +343,17 @@ export default function TypeAndReleasePage() {
                 next. If your writing revealed a workplace issue that needs
                 addressing, KindReply has templates to help you communicate
                 professionally: from{" "}
-                <a href="/workplace/asking-for-help-at-work/" className="text-foreground underline">
+                <Link href="/workplace/asking-for-help-at-work/" className="text-foreground underline">
                   asking for a raise
-                </a>{" "}
+                </Link>{" "}
                 to{" "}
-                <a href="/workplace/saying-no-to-unpaid-overtime/" className="text-foreground underline">
+                <Link href="/workplace/saying-no-to-unpaid-overtime/" className="text-foreground underline">
                   declining extra work
-                </a>{" "}
+                </Link>{" "}
                 to{" "}
-                <a href="/workplace/talking-to-a-toxic-manager-calmly/" className="text-foreground underline">
+                <Link href="/workplace/talking-to-a-toxic-manager-calmly/" className="text-foreground underline">
                   responding to rude emails
-                </a>.
+                </Link>.
               </p>
               <p className="text-muted-foreground leading-relaxed mb-4">
                 The goal is not to suppress your feelings — it is to express them

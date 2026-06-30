@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import PricingClient from "@/components/PricingClient";
 
 export const metadata: Metadata = {
-  title: "KindReply Pricing — Reply Packs and Pro Credits",
-  description: "Start with a $4.99 one-time pack for job-search and support replies, or upgrade to KindReply Pro for monthly credits and premium templates.",
+  title: "KindReply Pricing — AI Reply Generator Packs",
+  description: "Start with a $4.99 one-time Reply Pack for customer complaints, rude emails, refunds, negative reviews, salary messages, and workplace replies.",
   alternates: {
     canonical: "/pricing/",
   },
   openGraph: {
-    title: "KindReply Pricing — Reply Packs and Pro Credits",
-    description: "Buy a low-risk reply pack first, then upgrade to Pro when job-search or customer-support messaging becomes a recurring workflow.",
+    title: "KindReply Pricing — AI Reply Generator Packs",
+    description: "Simple pricing for difficult-message reply credits and KindReply Pro.",
     url: "https://kindreply.co/pricing/",
     type: "website",
   },

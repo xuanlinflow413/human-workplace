@@ -5,17 +5,19 @@ import PlausibleProvider from "@/components/PlausibleProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kindreply.co"),
-  title: "KindReply — Real Professional Replies for Hard Moments",
+  title: "KindReply — AI Reply Generator for Difficult Messages",
   description:
-    "Copy-ready workplace replies for resignation, burnout, difficult conversations, and more. Professional, kind, and human.",
+    "Write calm, professional replies for customer complaints, rude emails, refunds, negative reviews, salary negotiations, and difficult workplace messages.",
   keywords: [
-    "workplace replies",
+    "AI reply generator",
+    "email reply generator",
+    "customer service reply generator",
+    "reply to rude email",
+    "negative review response",
+    "refund response generator",
     "professional email templates",
     "resignation email",
-    "burnout support",
     "difficult conversations",
-    "layoff communication",
-    "manager replies",
   ],
   authors: [{ name: "KindReply" }],
   creator: "KindReply",
@@ -33,23 +35,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://kindreply.co/",
     siteName: "KindReply",
-    title: "KindReply — Real Professional Replies for Hard Moments",
+    title: "KindReply — AI Reply Generator for Difficult Messages",
     description:
-      "Copy-ready workplace replies for resignation, burnout, difficult conversations, and more. Professional, kind, and human.",
+      "Write calm, professional replies for customer complaints, rude emails, refunds, negative reviews, salary negotiations, and difficult workplace messages.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "KindReply — human cover letters and workplace replies",
+        alt: "KindReply — AI reply generator for difficult messages",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KindReply — Real Professional Replies for Hard Moments",
+    title: "KindReply — AI Reply Generator for Difficult Messages",
     description:
-      "Copy-ready workplace replies for resignation, burnout, difficult conversations, and more.",
+      "Write calm, professional replies for customer complaints, rude emails, refunds, negative reviews, and workplace messages.",
     creator: "@kindreply",
     images: ["/og-image.png"],
   },
@@ -88,7 +90,7 @@ export default function RootLayout({
                 name: "KindReply",
                 url: "https://kindreply.co/",
                 description:
-                  "A curated collection of real, professional, and emotionally intelligent workplace replies.",
+                  "An AI reply generator and template library for calm, professional replies to difficult customer, workplace, and business messages.",
                 publisher: {
                   "@type": "Organization",
                   name: "KindReply",
@@ -116,7 +118,7 @@ export default function RootLayout({
                     name: "What is KindReply?",
                     acceptedAnswer: {
                       "@type": "Answer",
-                      text: "KindReply provides human-sounding cover letter drafts and workplace reply examples for difficult professional moments.",
+                      text: "KindReply helps you write human-sounding professional replies for customer complaints, rude emails, refunds, negative reviews, salary conversations, and difficult workplace messages.",
                     },
                   },
                   {

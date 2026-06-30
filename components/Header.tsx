@@ -39,20 +39,20 @@ export default function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="/workplace/" className="hover:text-foreground transition-colors">
-            Workplace
+          <Link href="/tools/email-reply-generator/" className="hover:text-foreground transition-colors">
+            Reply Generator
           </Link>
-          <Link href="/workplace/categories/" className="hover:text-foreground transition-colors">
-            Categories
+          <Link href="/tools/customer-service-reply-generator/" className="hover:text-foreground transition-colors">
+            Customer Support
           </Link>
           <Link href="/type-and-release/" className="hover:text-foreground transition-colors">
             Type &amp; Release
           </Link>
-          <Link href="/about/" className="hover:text-foreground transition-colors">
-            About
+          <Link href="/pricing/" className="hover:text-foreground transition-colors">
+            Pricing
           </Link>
-          <Link href="/cover-letter-writer/" className="text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors border-l border-border pl-4">
-            Cover Letter
+          <Link href="/workplace/" className="text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors border-l border-border pl-4">
+            Workplace
           </Link>
           <Link href="/salary-negotiation-generator/" className="text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors border-l border-border pl-4">
             Salary
@@ -103,7 +103,7 @@ export default function Header() {
                     )}
                   </div>
                   <Link
-                    href="/cover-letter-writer/?buy=credits"
+                    href="/pricing/"
                     onClick={() => {
                       trackBuyCreditsClicked("header_user_menu");
                       setUserMenuOpen(false);
@@ -111,7 +111,7 @@ export default function Header() {
                     className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
                   >
                     <CreditCard className="h-4 w-4 text-muted-foreground" />
-                    Buy Credits
+                    Buy Reply Pack
                   </Link>
                   <button
                     onClick={handleLogout}
@@ -149,18 +149,18 @@ export default function Header() {
       {mobileOpen && (
         <div className="md:hidden border-t border-border bg-background px-4 py-4 space-y-3">
           <Link
-            href="/workplace/"
+            href="/tools/email-reply-generator/"
             className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
-            Workplace
+            Reply Generator
           </Link>
           <Link
-            href="/workplace/categories/"
+            href="/tools/customer-service-reply-generator/"
             className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
-            Categories
+            Customer Support
           </Link>
           <Link
             href="/type-and-release/"
@@ -170,11 +170,18 @@ export default function Header() {
             Type &amp; Release
           </Link>
           <Link
-            href="/cover-letter-writer/"
+            href="/pricing/"
             className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
-            Cover Letter
+            Pricing
+          </Link>
+          <Link
+            href="/workplace/"
+            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
+            onClick={() => setMobileOpen(false)}
+          >
+            Workplace
           </Link>
           <Link
             href="/salary-negotiation-generator/"
@@ -200,12 +207,12 @@ export default function Header() {
                   </p>
                 )}
                 <Link
-                  href="/cover-letter-writer/?buy=credits"
+                  href="/pricing/"
                   onClick={() => setMobileOpen(false)}
                   className="mt-2 flex items-center gap-2 text-sm text-foreground hover:text-foreground/80"
                 >
                   <CreditCard className="h-4 w-4" />
-                  Buy Credits
+                  Buy Reply Pack
                 </Link>
                 <button
                   onClick={() => {

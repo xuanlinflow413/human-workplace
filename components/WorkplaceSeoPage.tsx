@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowRight, FileText } from "lucide-react";
 import SupportReplyTool from "@/components/SupportReplyTool";
+import EmailCapture from "@/components/EmailCapture";
 
 export type WorkplaceSeoPageConfig = {
   eyebrow: string;
@@ -12,6 +13,12 @@ export type WorkplaceSeoPageConfig = {
   secondaryCta: { href: string; label: string };
   cards: Array<{ title: string; text: string }>;
   templates: Array<{ title: string; body: string }>;
+  beforeAfter?: Array<{ before: string; after: string; note: string }>;
+  leadMagnet?: {
+    title: string;
+    description: string;
+    buttonLabel?: string;
+  };
   tips: string[];
   related: Array<{ href: string; label: string; text: string }>;
   tool?: {
@@ -77,6 +84,49 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
             ))}
           </div>
         </section>
+
+        {config.beforeAfter && config.beforeAfter.length > 0 && (
+          <section className="px-4 py-12 border-t border-border bg-muted/20">
+            <div className="mx-auto max-w-5xl">
+              <div className="mb-6 max-w-2xl">
+                <h2 className="text-lg font-semibold text-foreground">Before / after replies</h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  See how KindReply turns anxious, blunt, or risky drafts into replies you can actually send.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {config.beforeAfter.map((example) => (
+                  <div key={example.note} className="rounded-xl border border-border bg-card p-5">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Before</p>
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">{example.before}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">After</p>
+                        <p className="mt-2 text-sm leading-6 text-foreground">{example.after}</p>
+                      </div>
+                    </div>
+                    <p className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">{example.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {config.leadMagnet && (
+          <section className="px-4 py-12 border-t border-border">
+            <div className="mx-auto max-w-3xl">
+              <EmailCapture
+                context="inline"
+                title={config.leadMagnet.title}
+                description={config.leadMagnet.description}
+                buttonLabel={config.leadMagnet.buttonLabel}
+              />
+            </div>
+          </section>
+        )}
 
         <section className="px-4 py-12 border-t border-border bg-muted/20">
           <div className="mx-auto max-w-3xl">

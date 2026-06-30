@@ -18,14 +18,14 @@ type StoredUser = {
 };
 
 const jobPackFeatures = [
-  "10 AI rewrite credits for difficult emails, customer replies, reviews, refunds, and job-search messages",
+  "10 AI rewrite credits for difficult emails, customer replies, reviews, refunds, and workplace messages",
   "One-time purchase — no subscription commitment",
-  "Best for trying one support queue, freelancer client thread, or job-search push before paying monthly",
+  "Best for trying one support queue, freelancer client thread, or high-stakes reply workflow before paying monthly",
   "Credits stay attached to your KindReply account after checkout",
 ];
 
 const proFeatures = [
-  "300 credits every month for recurring customer-support, freelance, and job-search replies",
+  "300 credits every month for recurring customer-support, freelance, and workplace replies",
   "Advanced AI rewriting for tone, empathy, and concise professional phrasing",
   "Premium templates for apologies, refunds, follow-ups, negative reviews, and workplace emails",
   "Best value when difficult replies are part of your weekly workflow",
@@ -50,18 +50,22 @@ function buildLoginHref(returnUrl = "https://kindreply.co/pricing/") {
   return `${CHECKOUT_API_BASE}/api/auth/google?returnUrl=${encodeURIComponent(returnUrl)}`;
 }
 
+function getInitialSignedInState() {
+  if (typeof window === "undefined") return false;
+  return Boolean(getCheckoutUserId(getStoredUser()));
+}
+
+function getInitialLoginHref() {
+  if (typeof window === "undefined") return buildLoginHref();
+  return buildLoginHref(window.location.href);
+}
+
 export default function PricingClient() {
   const [loadingPlan, setLoadingPlan] = useState<CheckoutPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isSignedIn, setIsSignedIn] = useState(false);
-  const [loginHref, setLoginHref] = useState(buildLoginHref());
+  const [isSignedIn] = useState(getInitialSignedInState);
+  const [loginHref] = useState(getInitialLoginHref);
   const { trackCheckoutStarted, trackCheckoutSuccess, trackEntitlementActivated, trackLoginStart } = useAnalytics();
-
-  useEffect(() => {
-    setIsSignedIn(Boolean(getCheckoutUserId(getStoredUser())));
-    setLoginHref(buildLoginHref(window.location.href));
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -118,10 +122,10 @@ export default function PricingClient() {
             One Reply Pack first, Pro when usage is proven
           </div>
           <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Simple pricing for job-search and support replies that need to sound human
+            Simple pricing for difficult replies that need to sound human
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Start with a low-risk Job Pack for one application push or customer-support reply workflow. Upgrade to Pro only when you need recurring rewrites, templates, and polished replies.
+            Start with a low-risk Reply Pack for one customer complaint, refund thread, negative review, salary conversation, or tense workplace message. Upgrade to Pro only when difficult replies become a recurring workflow.
           </p>
           {error ? (
             <p className="mx-auto mt-5 max-w-2xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -138,13 +142,13 @@ export default function PricingClient() {
               <Coins className="h-6 w-6" />
             </div>
             <p className="mt-6 text-sm font-semibold uppercase tracking-[0.22em] text-muted-foreground">One-time pack</p>
-            <h2 className="mt-2 text-3xl font-bold text-foreground">Job Pack</h2>
+            <h2 className="mt-2 text-3xl font-bold text-foreground">Reply Pack</h2>
             <div className="mt-4 flex items-end gap-2">
               <span className="text-4xl font-bold text-foreground">$4.99</span>
               <span className="pb-1 text-sm text-muted-foreground">one-time</span>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              10 credits for cover letters, follow-ups, salary messages, customer replies, and workplace messages when you only need a focused push.
+              10 credits for customer complaints, refunds, negative reviews, rude emails, salary messages, and workplace replies when you only need a focused push.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
               {jobPackFeatures.map((feature) => (
@@ -191,7 +195,7 @@ export default function PricingClient() {
               <span className="pb-1 text-sm text-muted-foreground">/ month</span>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              300 monthly credits for active users who need polished messages across applications, support tickets, follow-ups, and negotiations.
+              300 monthly credits for active users who need polished replies across support tickets, client follow-ups, reviews, refunds, and negotiations.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
               {proFeatures.map((feature) => (
@@ -232,7 +236,7 @@ export default function PricingClient() {
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-muted-foreground">Reply Pack use cases</p>
             <h2 className="mt-2 text-2xl font-bold text-foreground">Built for high-stakes replies, not generic chat</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Use credits when the reply affects trust, money, reviews, client relationships, or a job opportunity.
+              Use credits when the reply affects trust, money, reviews, customer relationships, client relationships, or workplace reputation.
             </p>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -252,11 +256,11 @@ export default function PricingClient() {
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <div className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold text-foreground">Trying KindReply?</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">Buy the $4.99 Reply Pack and use it on one role, one company, one support queue, or one negotiation thread.</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">Buy the $4.99 Reply Pack and use it on one customer issue, one client thread, one support queue, or one negotiation.</p>
             </div>
             <div className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold text-foreground">Writing replies weekly?</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">Use Pro when customer replies, cover letters, support follow-ups, and workplace messages are part of your recurring workflow.</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">Use Pro when customer replies, review responses, support follow-ups, and workplace messages are part of your recurring workflow.</p>
             </div>
             <div className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold text-foreground">Need credits only?</h3>

@@ -157,7 +157,7 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
             }}
             className="inline-flex items-center justify-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
           >
-            Buy Credits
+            Buy Reply Pack
           </button>
         ) : (
           <button

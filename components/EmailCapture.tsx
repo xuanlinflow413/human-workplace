@@ -6,12 +6,14 @@ interface EmailCaptureProps {
   title?: string;
   description?: string;
   context?: string;
+  buttonLabel?: string;
 }
 
 export default function EmailCapture({
   title = "Get Workplace Wisdom in Your Inbox",
   description = "One email per week. No spam. Just practical templates and insights for navigating work with confidence.",
   context = "footer",
+  buttonLabel = "Subscribe",
 }: EmailCaptureProps) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
@@ -94,7 +96,7 @@ export default function EmailCapture({
                   : "bg-white text-[#1A1A1A] hover:bg-[#F8F6F2]"
               }`}
             >
-              Subscribe
+              {buttonLabel}
             </button>
           </form>
         )}
