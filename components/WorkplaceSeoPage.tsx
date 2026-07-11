@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowRight, FileText } from "lucide-react";
 import SupportReplyTool from "@/components/SupportReplyTool";
+import CaseWorkbench from "@/components/CaseWorkbench";
 import EmailCapture from "@/components/EmailCapture";
 import TrackableLink from "@/components/TrackableLink";
 
@@ -25,6 +26,7 @@ export type WorkplaceSeoPageConfig = {
     eyebrow: string;
     title: string;
     description: string;
+    workbenchScenario?: "complaint" | "refund" | "negative_review";
   };
 };
 
@@ -35,13 +37,13 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
       <main className="flex-1">
         <section className="px-4 pt-16 pb-12 md:pt-24 md:pb-16">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-muted-foreground mb-6">
-              <FileText className="h-3.5 w-3.5 text-stone-400" />
-              <span>{config.eyebrow}</span>
+            <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-center text-xs font-medium text-muted-foreground mb-6">
+              <FileText className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+              <span className="min-w-0 break-words">{config.eyebrow}</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground mb-5">{config.h1}</h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">{config.description}</p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex w-full min-w-0 flex-col items-center justify-center gap-3 sm:flex-row">
               <TrackableLink
                 href={config.primaryCta.href}
                 cta="seo_primary_cta"
@@ -50,10 +52,10 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
                   page: config.h1,
                   destination: config.primaryCta.href,
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
+                className="inline-flex w-full max-w-full items-center justify-center gap-2 whitespace-normal rounded-lg bg-foreground px-5 py-2.5 text-center text-sm font-medium leading-5 text-primary-foreground transition-colors hover:bg-foreground/90 sm:w-auto"
               >
-                <span>{config.primaryCta.label}</span>
-                <ArrowRight className="h-4 w-4" />
+                <span className="min-w-0 break-words">{config.primaryCta.label}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </TrackableLink>
               <TrackableLink
                 href={config.secondaryCta.href}
@@ -63,9 +65,9 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
                   page: config.h1,
                   destination: config.secondaryCta.href,
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                className="inline-flex w-full max-w-full items-center justify-center whitespace-normal rounded-lg border border-border px-5 py-2.5 text-center text-sm font-medium leading-5 text-foreground transition-colors hover:bg-muted sm:w-auto"
               >
-                {config.secondaryCta.label}
+                <span className="min-w-0 break-words">{config.secondaryCta.label}</span>
               </TrackableLink>
             </div>
           </div>
@@ -73,7 +75,7 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
 
         {config.tool && (
           <section id="support-reply-tool" className="px-4 pb-12">
-            <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm">
+            <div className={`mx-auto rounded-xl border border-border bg-card p-5 md:p-6 shadow-sm ${config.tool.workbenchScenario ? "max-w-5xl" : "max-w-3xl"}`}>
               <div className="mb-4 text-center">
                 <div className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
                   {config.tool.eyebrow}
@@ -81,13 +83,17 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">{config.tool.title}</h2>
                 <p className="mt-2 text-sm md:text-base leading-6 text-muted-foreground">{config.tool.description}</p>
               </div>
-              <SupportReplyTool
-                context={{
-                  pageTitle: config.h1,
-                  pageDescription: config.description,
-                  pageEyebrow: config.eyebrow,
-                }}
-              />
+              {config.tool.workbenchScenario ? (
+                <CaseWorkbench defaultScenario={config.tool.workbenchScenario} />
+              ) : (
+                <SupportReplyTool
+                  context={{
+                    pageTitle: config.h1,
+                    pageDescription: config.description,
+                    pageEyebrow: config.eyebrow,
+                  }}
+                />
+              )}
             </div>
           </section>
         )}

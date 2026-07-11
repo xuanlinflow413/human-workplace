@@ -122,8 +122,9 @@ export const supportReplyPages: Record<string, SupportReplyPage> = {
       primaryCta: { href: "#support-reply-tool", label: 'Unlock support reply templates' },
       tool: {
         eyebrow: 'AI support reply tool',
-        title: 'Generate a reply with KindReply credits',
-        description: 'Paste the message you need to answer, choose the goal and tone, and generate a sendable first draft using 1 KindReply credit.',
+        title: 'Assess the review before responding',
+        description: 'Check risk, choose a resolution, and draft private and public-safe responses using 1 KindReply credit.',
+        workbenchScenario: 'negative_review',
       },
       secondaryCta: { href: '/refund-response-generator/', label: 'Open refund response templates' },
       cards: [
@@ -158,8 +159,9 @@ export const supportReplyPages: Record<string, SupportReplyPage> = {
       primaryCta: { href: "#support-reply-tool", label: 'Generate a refund reply' },
       tool: {
         eyebrow: 'AI support reply tool',
-        title: 'Generate a reply with KindReply credits',
-        description: 'Paste the message you need to answer, choose the goal and tone, and generate a sendable first draft using 1 KindReply credit.',
+        title: 'Review the refund case before you reply',
+        description: 'Assess risk, stay inside your refund policy, and draft private and public responses using 1 KindReply credit.',
+        workbenchScenario: 'refund',
       },
       secondaryCta: { href: '/tools/customer-service-reply-generator/', label: 'See customer service generator' },
       cards: [
@@ -392,8 +394,9 @@ export const supportReplyPages: Record<string, SupportReplyPage> = {
       primaryCta: { href: "#support-reply-tool", label: 'Generate my complaint reply' },
       tool: {
         eyebrow: 'AI customer complaint reply tool',
-        title: 'Generate your customer complaint reply',
-        description: 'Paste the complaint, choose the goal and tone, and get a reply draft that is calm, specific, and service-ready.',
+        title: 'Assess the complaint and choose a response',
+        description: 'Review risk and policy constraints before drafting a private reply and a public-safe response.',
+        workbenchScenario: 'complaint',
       },
       secondaryCta: { href: '/pricing/', label: 'Get the Workplace Reply Pack' },
       cards: [
