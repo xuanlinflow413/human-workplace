@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { AlertCircle, Check, Coins, Copy, Loader2, LogIn, MessageSquare, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAnalytics } from "@/lib/analytics";
+import { buildCopySuccessProps, buildGenerateSuccessProps, copyWithFallback, createSuccessSignal } from "@/lib/replyFunnel";
 import BuyCreditsModal from "./BuyCreditsModal";
 
 const API_BASE = "https://api.kindreply.co";
@@ -44,7 +45,8 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
     paymentSyncStatus,
     paymentSyncMessage,
   } = useAuth();
-  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked } = useAnalytics();
+  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked, trackGenerateSuccess, trackCopySuccess } = useAnalytics();
+  const copySuccessKey = useRef<string | null>(null);
 
   const generateReply = useCallback(async (isRegenerate = false) => {
     if (!incomingMessage.trim()) return;
@@ -61,6 +63,7 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
     }
 
     setIsLoading(true);
+    const generateSuccessSignal = createSuccessSignal(() => undefined);
     if (isRegenerate) {
       trackRegenerateClicked("support_reply");
     } else {
@@ -85,6 +88,13 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
         if (!data.reply) throw new Error("No reply in response");
         setOutput(data.reply);
         setHasGenerated(true);
+        const props = buildGenerateSuccessProps({
+          tool: "support_reply",
+          tone,
+          outputType: "reply",
+        });
+        if (props && generateSuccessSignal.commit()) trackGenerateSuccess(props);
+        copySuccessKey.current = null;
         await refreshCredits();
         localStorage.setItem("kindreply_refresh_credits", Date.now().toString());
       } else if (res.status === 401 || res.status === 402) {
@@ -104,23 +114,33 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [context, creditsBalance, getLoginUrl, goal, incomingMessage, refreshCredits, tone, trackBuyCreditsClicked, trackGenerateClicked, trackRegenerateClicked, user]);
+  }, [context, creditsBalance, getLoginUrl, goal, incomingMessage, refreshCredits, tone, trackBuyCreditsClicked, trackGenerateClicked, trackGenerateSuccess, trackRegenerateClicked, user]);
 
   const handleCopy = async () => {
     if (!output) return;
     try {
-      await navigator.clipboard.writeText(output);
+      await copyWithFallback(
+        () => navigator.clipboard.writeText(output),
+        () => {
+          const textarea = document.createElement("textarea");
+          textarea.value = output;
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          return copied;
+        },
+      );
       setCopied(true);
+      const props = buildCopySuccessProps({ tool: "support_reply", outputType: "reply" });
+      const copyKey = `${output}:reply`;
+      if (props && copySuccessKey.current !== copyKey) {
+        copySuccessKey.current = copyKey;
+        trackCopySuccess(props);
+      }
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = output;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopied(false);
     }
   };
 

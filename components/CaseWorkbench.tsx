@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAnalytics } from "@/lib/analytics";
+import { buildCopySuccessProps, buildGenerateSuccessProps, copyWithFallback, createSuccessSignal } from "@/lib/replyFunnel";
 import BuyCreditsModal from "./BuyCreditsModal";
 
 const API_BASE = "https://api.kindreply.co";
@@ -54,7 +55,8 @@ export default function CaseWorkbench({ defaultScenario = "complaint" }: Props) 
   const [showBuyModal, setShowBuyModal] = useState(false);
   const outputRef = useRef<HTMLDivElement>(null);
   const { user, getLoginUrl, isPro, subscription, creditsBalance, refreshCredits } = useAuth();
-  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked } = useAnalytics();
+  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked, trackGenerateSuccess, trackCopySuccess } = useAnalytics();
+  const copySuccessKey = useRef<string | null>(null);
 
   const generate = useCallback(async (revision = false) => {
     if (!message.trim()) return;
@@ -70,6 +72,7 @@ export default function CaseWorkbench({ defaultScenario = "complaint" }: Props) 
 
     setLoading(true);
     setError("");
+    const generateSuccessSignal = createSuccessSignal(() => undefined);
     if (revision) {
       trackRegenerateClicked("case_workbench");
     } else {
@@ -101,6 +104,17 @@ export default function CaseWorkbench({ defaultScenario = "complaint" }: Props) 
       }
       setResult(data.result);
       setRevisionRequest("");
+      const props = buildGenerateSuccessProps({
+        tool: "case_workbench",
+        scenario,
+        channel,
+        tone,
+        language,
+        risk: data.result.risk.level,
+        outputType: "private_and_public",
+      });
+      if (props && generateSuccessSignal.commit()) trackGenerateSuccess(props);
+      copySuccessKey.current = null;
       await refreshCredits();
       localStorage.setItem("kindreply_refresh_credits", Date.now().toString());
       setTimeout(() => outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
@@ -109,13 +123,41 @@ export default function CaseWorkbench({ defaultScenario = "complaint" }: Props) 
     } finally {
       setLoading(false);
     }
-  }, [availableResolution, channel, creditsBalance, getLoginUrl, language, message, orderAmount, refundPolicy, refreshCredits, result, revisionRequest, scenario, tone, trackBuyCreditsClicked, trackGenerateClicked, trackRegenerateClicked, user]);
+  }, [availableResolution, channel, creditsBalance, getLoginUrl, language, message, orderAmount, refundPolicy, refreshCredits, result, revisionRequest, scenario, tone, trackBuyCreditsClicked, trackGenerateClicked, trackGenerateSuccess, trackRegenerateClicked, user]);
 
   const copyReply = async (kind: "private" | "public") => {
     if (!result) return;
-    await navigator.clipboard.writeText(kind === "private" ? result.privateReply : result.publicReply);
-    setCopied(kind);
-    setTimeout(() => setCopied(null), 1800);
+    const text = kind === "private" ? result.privateReply : result.publicReply;
+    try {
+      await copyWithFallback(
+        () => navigator.clipboard.writeText(text),
+        () => {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          return copied;
+        },
+      );
+      setCopied(kind);
+      const props = buildCopySuccessProps({
+        tool: "case_workbench",
+        scenario,
+        channel,
+        language,
+        outputType: kind === "private" ? "private_reply" : "public_reply",
+      });
+      const copyKey = `${kind}:${text}`;
+      if (props && copySuccessKey.current !== copyKey) {
+        copySuccessKey.current = copyKey;
+        trackCopySuccess(props);
+      }
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopied(null);
+    }
   };
 
   const clear = () => {

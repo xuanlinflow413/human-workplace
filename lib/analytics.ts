@@ -15,7 +15,9 @@ type PlausibleEvent =
   | "Checkout Success"
   | "Entitlement Activated"
   | "Generate Click"
-  | "Regenerate Click";
+  | "Regenerate Click"
+  | "Generate Success"
+  | "Copy Success";
 
 type EventProps = Record<string, string | number | boolean | null | undefined>;
 
@@ -46,6 +48,14 @@ export function useAnalytics() {
     trackEvent("Regenerate Click", { tool });
   }, []);
 
+  const trackGenerateSuccess = useCallback((props: EventProps) => {
+    trackEvent("Generate Success", props);
+  }, []);
+
+  const trackCopySuccess = useCallback((props: EventProps) => {
+    trackEvent("Copy Success", props);
+  }, []);
+
   const trackBuyCreditsClicked = useCallback((location: string, planId?: string) => {
     trackCtaClick("buy_credits", location, { plan_id: planId });
   }, [trackCtaClick]);
@@ -72,6 +82,8 @@ export function useAnalytics() {
     trackLoginClicked,
     trackGenerateClicked,
     trackRegenerateClicked,
+    trackGenerateSuccess,
+    trackCopySuccess,
     trackBuyCreditsClicked,
     trackCheckoutStarted,
     trackCheckoutSuccess,
