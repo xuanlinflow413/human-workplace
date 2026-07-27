@@ -18,6 +18,7 @@ const toneOptions = [
 export default function SalaryNegotiationTool() {
   const [currentOffer, setCurrentOffer] = useState<string>("");
   const [desiredSalary, setDesiredSalary] = useState<string>("");
+  const [desiredSalaryTouched, setDesiredSalaryTouched] = useState(false);
   const [reason, setReason] = useState("");
   const [tone, setTone] = useState("professional");
   const [output, setOutput] = useState("");
@@ -115,7 +116,7 @@ export default function SalaryNegotiationTool() {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [currentOffer, desiredSalary, reason, tone, user?.id, refreshCredits, trackGenerateClicked]);
+  }, [currentOffer, desiredSalary, reason, tone, user, refreshCredits, trackGenerateClicked]);
 
   const handleRegenerate = useCallback(async () => {
     if (!user) return;
@@ -258,7 +259,7 @@ export default function SalaryNegotiationTool() {
           </div>
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
-              Desired Salary
+              Desired Salary — <span className="text-red-700">required</span>
             </label>
             <div className="relative">
               <TrendingUp className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -266,10 +267,20 @@ export default function SalaryNegotiationTool() {
                 type="number"
                 value={desiredSalary}
                 onChange={(e) => setDesiredSalary(e.target.value)}
+                onBlur={() => setDesiredSalaryTouched(true)}
                 placeholder="105000"
-                className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-stone-300"
+                required
+                aria-required="true"
+                aria-invalid={desiredSalaryTouched && !desiredSalary}
+                aria-describedby={desiredSalaryTouched && !desiredSalary ? "desired-salary-error" : undefined}
+                className={`w-full rounded-xl border bg-card pl-9 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-stone-300 ${desiredSalaryTouched && !desiredSalary ? "border-red-700" : "border-border"}`}
               />
             </div>
+            {desiredSalaryTouched && !desiredSalary ? (
+              <p id="desired-salary-error" className="mt-2 text-xs text-red-700" role="alert">
+                Enter a target salary to generate a negotiation draft.
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -424,7 +435,7 @@ export default function SalaryNegotiationTool() {
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    <span>Copied!</span>
+                    <span>Copied.</span>
                   </>
                 ) : (
                   <>

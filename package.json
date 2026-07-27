@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:mobile-workbench": "npm run build && node scripts/check-mobile-workbench.mjs",
     "test:reply-funnel": "node --test tests/replyFunnel.test.mjs"
   },
   "dependencies": {

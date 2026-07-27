@@ -47,7 +47,7 @@ export default function CopyButton({ text, className, label = "Copy" }: CopyButt
       {copied ? (
         <>
           <Check className="h-3.5 w-3.5" />
-          <span>Copied!</span>
+          <span>Copied.</span>
         </>
       ) : (
         <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X, Coins, Crown, Loader2, AlertCircle, Check } from "lucide-react";
 import { useAnalytics } from "@/lib/analytics";
 import { createCheckoutSession, type CheckoutPlanId } from "@/lib/checkout";
@@ -55,11 +55,77 @@ const PLANS: CreditPlan[] = [
   },
 ];
 
+const focusableSelector = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function getFocusableElements(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+    (element) => element.getClientRects().length > 0,
+  );
+}
+
 export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = false, subscription, defaultTab, onPaymentSuccess }: BuyCreditsModalProps) {
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(defaultTab || "credits");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const descriptionId = useId();
   const { trackBuyCreditsClicked, trackCheckoutStarted } = useAnalytics();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+
+    (closeButtonRef.current || dialog)?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusableElements = getFocusableElements(dialog);
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey && (activeElement === firstElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (activeElement === lastElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
 
   // Pro user: show subscription management
   if (isPro) {
@@ -72,14 +138,14 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
     return (
       <div
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6"
-        role="dialog"
-        aria-modal="true"
+        role="presentation"
       >
-        <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+        <div ref={dialogRef} className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1}>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -88,8 +154,8 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">
             <Crown className="h-5 w-5" />
           </div>
-          <h2 className="mt-4 text-xl font-semibold text-foreground">KindReply Pro Active</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          <h2 id={titleId} className="mt-4 pr-10 text-xl font-semibold text-foreground">KindReply Pro Active</h2>
+          <p id={descriptionId} className="mt-2 text-sm leading-6 text-muted-foreground">
             Your Pro subscription is active. You have full access to all premium features.
           </p>
 
@@ -133,7 +199,7 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
           <button
             type="button"
             onClick={onClose}
-            className="mt-5 w-full rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-all"
+            className="mt-5 min-h-11 w-full rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-foreground/90 transition-all"
           >
             Continue Using Pro
           </button>
@@ -180,21 +246,21 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6"
-      role="dialog"
-      aria-modal="true"
+      role="presentation"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+      <div ref={dialogRef} className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1}>
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label="Close dialog"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <h2 className="text-xl font-semibold text-foreground">Buy Credits</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h2 id={titleId} className="pr-10 text-xl font-semibold text-foreground">Buy Credits</h2>
+        <p id={descriptionId} className="mt-1 text-sm text-muted-foreground">
           Choose a plan to get more credits
         </p>
 
@@ -202,7 +268,7 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
         <div className="mt-4 flex rounded-lg border border-border bg-muted/30 p-1">
           <button
             onClick={() => setActiveTab("credits")}
-            className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
+            className={`min-h-11 flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium transition-all ${
               activeTab === "credits"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -212,7 +278,7 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
           </button>
           <button
             onClick={() => setActiveTab("pro")}
-            className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
+            className={`min-h-11 flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium transition-all ${
               activeTab === "pro"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -248,10 +314,10 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
                     Popular
                   </span>
                 )}
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                         plan.highlight
                           ? "bg-amber-100 text-amber-700"
                           : "bg-stone-100 text-stone-600"
@@ -259,7 +325,7 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
                     >
                       <Icon className="h-5 w-5" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground">
                         {plan.name}
                       </p>
@@ -268,11 +334,11 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-foreground">
+                  <div className="shrink-0 whitespace-nowrap text-right">
+                    <p className="whitespace-nowrap text-lg font-bold text-foreground">
                       {plan.price}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="whitespace-nowrap text-xs text-muted-foreground">
                       {plan.interval === "month" ? "/month" : "one-time"}
                     </p>
                   </div>
@@ -281,7 +347,7 @@ export default function BuyCreditsModal({ userEmail, userId, onClose, isPro = fa
                   type="button"
                   onClick={() => handleBuy(plan.id)}
                   disabled={isLoading || !!loading}
-                  className={`mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                  className={`mt-3 min-h-11 w-full rounded-lg px-4 py-2 text-sm font-medium transition-all ${
                     plan.highlight
                       ? "bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-60"
                       : "bg-foreground text-primary-foreground hover:bg-foreground/90 disabled:opacity-60"

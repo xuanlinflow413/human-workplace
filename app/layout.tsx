@@ -136,8 +136,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen antialiased">
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <PlausibleProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider><div id="main-content">{children}</div></AuthProvider>
         </PlausibleProvider>
       </body>
     </html>

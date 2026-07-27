@@ -61,7 +61,7 @@ export default function CoverLetterOutput({
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5" />
-                <span>Copied!</span>
+                <span>Copied.</span>
               </>
             ) : (
               <>

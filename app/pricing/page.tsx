@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import PricingClient from "@/components/PricingClient";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "KindReply Pricing — AI Reply Generator Packs",
@@ -16,5 +18,11 @@ export const metadata: Metadata = {
 };
 
 export default function PricingPage() {
-  return <PricingClient />;
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1"><PricingClient /></main>
+      <Footer />
+    </div>
+  );
 }

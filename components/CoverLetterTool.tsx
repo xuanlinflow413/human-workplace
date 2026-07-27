@@ -136,7 +136,7 @@ export default function CoverLetterTool() {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [jd, userDetail, tone, userName, user?.id, refreshCredits, trackGenerateClicked]);
+  }, [jd, userDetail, tone, userName, user, refreshCredits, trackGenerateClicked]);
 
   const handleRegenerate = useCallback(async () => {
     if (!user) return;

@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 import TrackableLink from "@/components/TrackableLink";
 import { categories, replies } from "@/data/replies";
 import PopularWorkplaceSituations from "@/components/PopularWorkplaceSituations";
-import EmailCapture from "@/components/EmailCapture";
 import { Heart, ArrowRight, MessageSquare, Clock, Quote, Feather, CreditCard, FileText } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -129,8 +128,9 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="px-4 pt-16 pb-12 md:pt-24 md:pb-16">
-          <div className="mx-auto max-w-3xl text-center">
+        <section className="editorial-home-hero px-4 pt-16 pb-12 md:pt-24 md:pb-16">
+          <div className="editorial-home-grid mx-auto max-w-5xl">
+            <div className="editorial-home-copy">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-muted-foreground mb-6">
               <Heart className="h-3.5 w-3.5 text-stone-400" />
               <span>AI reply generator for difficult messages</span>
@@ -139,12 +139,12 @@ export default function HomePage() {
               Write the reply you need
               <span className="text-stone-500"> before the message gets worse</span>
             </h1>
-            <p className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto mb-8 leading-relaxed">
+            <p className="text-base md:text-lg text-muted-foreground max-w-xl mb-8 leading-relaxed">
               Generate calm, professional replies for customer complaints, rude
               emails, refunds, negative reviews, salary talks, and difficult
               workplace messages.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-3">
               <TrackableLink
                 href="/tools/email-reply-generator/"
                 cta="try_email_reply_generator"
@@ -166,6 +166,13 @@ export default function HomePage() {
                 <span>View $4.99 Reply Pack</span>
               </TrackableLink>
             </div>
+            </div>
+            <aside className="editorial-before-after" aria-hidden="true">
+              <p className="editorial-before-after-label">Before &amp; after</p>
+              <p><s>I can&apos;t believe I have to deal with this again. This is completely unacceptable and I want a refund right now.</s></p>
+              <p><ins>Thank you for flagging this — I understand how frustrating that is. I&apos;ve looked into it and here&apos;s what I can do today…</ins></p>
+              <span>calmer, same point.</span>
+            </aside>
           </div>
         </section>
 
@@ -586,8 +593,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Email Capture */}
-        <EmailCapture />
       </main>
 
       <Footer />

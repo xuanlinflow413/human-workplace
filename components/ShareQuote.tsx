@@ -176,7 +176,7 @@ export default function ShareQuote({ quote, title }: ShareQuoteProps) {
               {copiedLink ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-600" />
-                  <span className="hidden sm:inline">Copied</span>
+                  <span className="hidden sm:inline">Copied.</span>
                 </>
               ) : (
                 <>
