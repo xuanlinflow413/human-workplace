@@ -1,6 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import {
+  fetchTrustedEntitlementSnapshot,
+  pollForVerifiedActivation,
+  type EntitlementBaseline,
+  type EntitlementSnapshot,
+  type VerifiedActivation,
+} from "@/lib/postCheckoutVerification";
 
 const BILLING_API = "https://api.kindreply.co";
 const KINDREPLY_API = "https://api.kindreply.co";
@@ -18,7 +25,7 @@ export interface Subscription {
   plan_id: string;
   plan_name?: string;
   current_period_end: number | string;
-  cancel_at_period_end: boolean;
+  cancel_at_period_end?: boolean;
 }
 
 export type PaymentSyncStatus =
@@ -42,7 +49,8 @@ interface AuthContextType {
   getLoginUrl: () => string;
   fetchCredits: () => Promise<number | null>;
   refreshCredits: () => void;
-  syncCreditsAfterPayment: (beforeBalance: number) => void;
+  getTrustedEntitlementSnapshot: () => Promise<EntitlementSnapshot | null>;
+  verifyCheckoutActivation: (before: EntitlementBaseline) => Promise<VerifiedActivation | null>;
   clearPaymentSyncStatus: () => void;
   isLoggedIn: boolean;
 }
@@ -61,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [paymentSyncMessage, setPaymentSyncMessage] = useState<string | null>(null);
   const pollTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const syncAbortRef = useRef(false);
+  const verificationAbortRef = useRef<AbortController | null>(null);
 
   const isPro = subscription?.status === 'active';
   const storedUserId = useMemo(() => user?.id ?? null, [user?.id]);
@@ -167,22 +176,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [fetchCredits]);
 
   // Fetch subscription from Billing Worker
-  const fetchSubscription = useCallback(async (userId: string, authToken: string) => {
-    try {
-      const res = await fetch(`${BILLING_API}/api/auth/session`, {
-        headers: { "Authorization": `Bearer ${authToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json() as { subscription?: Subscription };
-        if (data.subscription) {
-          setSubscription(data.subscription);
-          localStorage.setItem("kindreply_subscription", JSON.stringify(data.subscription));
-        }
-      }
-    } catch {
-      // ignore
-    }
+  const fetchTrustedSnapshot = useCallback(async (authToken: string, identity: User | null) => {
+    if (!identity) return null;
+    const snapshot = await fetchTrustedEntitlementSnapshot({
+      apiBase: BILLING_API,
+      token: authToken,
+      currentIdentity: identity,
+    });
+    if (!snapshot) return null;
+    setCreditsBalance(snapshot.credits);
+    setSubscription(snapshot.subscription);
+    localStorage.setItem("kindreply_credits", String(snapshot.credits));
+    localStorage.setItem("kindreply_subscription", JSON.stringify(snapshot.subscription));
+    window.dispatchEvent(new CustomEvent("kindreply:credits-updated", { detail: { balance: snapshot.credits } }));
+    return snapshot;
   }, []);
+
+  const fetchSubscription = useCallback(async (authToken: string, identity: User | null = user) => {
+    const snapshot = await fetchTrustedSnapshot(authToken, identity);
+    return snapshot?.subscription;
+  }, [fetchTrustedSnapshot, user]);
+
+  useEffect(() => {
+    if (!storedUserId || !token) return;
+    queueMicrotask(() => {
+      void fetchSubscription(token);
+    });
+  }, [storedUserId, token, fetchSubscription]);
 
   // 3. 检测 URL 中的 auth_token（OAuth 回跳后）
   useEffect(() => {
@@ -217,7 +237,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("kindreply_token", data.token);
         setUser(data.user);
         setToken(data.token);
-        fetchSubscription(data.user.id, data.token);
+        fetchSubscription(data.token, data.user);
       })
       .catch((err) => {
         console.error("Auth handoff failed:", err);
@@ -230,6 +250,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setPaymentSyncStatus("idle");
     setPaymentSyncMessage(null);
     syncAbortRef.current = true;
+    verificationAbortRef.current?.abort();
+    verificationAbortRef.current = null;
     pollTimersRef.current.forEach(clearTimeout);
     pollTimersRef.current = [];
   }, []);
@@ -278,60 +300,79 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, 100);
   }, [fetchCredits]);
 
-  // syncCreditsAfterPayment - 支付成功后的长轮询，检测余额变化
-  const syncCreditsAfterPayment = useCallback((beforeBalance: number) => {
-    console.log('[credits:sync] starting payment sync, beforeBalance =', beforeBalance);
-    syncAbortRef.current = false;
+  const getTrustedEntitlementSnapshot = useCallback(async () => {
+    if (!user || !token) return null;
+    return fetchTrustedSnapshot(token, user);
+  }, [fetchTrustedSnapshot, token, user]);
+
+  const verifyCheckoutActivation = useCallback(async (before: EntitlementBaseline) => {
+    if (!user || !token) return null;
+
+    console.log('[credits:sync] starting verified checkout sync');
+    verificationAbortRef.current?.abort();
+    const abortController = new AbortController();
+    verificationAbortRef.current = abortController;
     pollTimersRef.current.forEach(clearTimeout);
     pollTimersRef.current = [];
 
     setPaymentSyncStatus("syncing");
-    setPaymentSyncMessage("Payment received. Updating credits…");
+    setPaymentSyncMessage("Checkout returned. Verifying access…");
 
     const pollIntervals = [0, 2000, 5000, 10000, 15000, 20000]; // 0/2/5/10/15/20
-    let completed = false;
-
-    const runPoll = async (delayIndex: number, delayMs: number) => {
-      const timer = setTimeout(async () => {
-        if (syncAbortRef.current || completed) return;
-
-        const latestBalance = await fetchCredits();
-        console.log(`[credits:sync] poll #${delayIndex} at ${delayMs}ms, latestBalance =`, latestBalance);
-
-        if (latestBalance !== null && latestBalance > beforeBalance) {
-          completed = true;
-          // 立即停止所有后续轮询
-          pollTimersRef.current.forEach(clearTimeout);
-          pollTimersRef.current = [];
-          console.log('[credits:sync] success, stopping polls');
-          setPaymentSyncStatus("synced");
-          setPaymentSyncMessage(`Credits updated: ${latestBalance} (+${latestBalance - beforeBalance})`);
-          // 3秒后自动隐藏提示
-          const hideTimer = setTimeout(() => {
-            setPaymentSyncStatus("idle");
-            setPaymentSyncMessage(null);
-          }, 3000);
-          pollTimersRef.current.push(hideTimer);
-          return;
-        }
-
-        // 如果是最后一次轮询仍未变化
-        if (delayIndex === pollIntervals.length - 1 && !completed) {
-          setPaymentSyncStatus("timeout");
-          setPaymentSyncMessage("Payment succeeded. Credits may take a moment. Refresh if needed.");
-        }
+    const wait = (delayMs: number) => new Promise<boolean>((resolve) => {
+      if (abortController.signal.aborted) {
+        resolve(false);
+        return;
+      }
+      if (delayMs === 0) {
+        resolve(true);
+        return;
+      }
+      const onAbort = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+      const timer = setTimeout(() => {
+        abortController.signal.removeEventListener("abort", onAbort);
+        resolve(true);
       }, delayMs);
+      abortController.signal.addEventListener("abort", onAbort, { once: true });
       pollTimersRef.current.push(timer);
-    };
+    });
 
-    pollIntervals.forEach((delay, index) => runPoll(index, delay));
+    const activation = await pollForVerifiedActivation({
+      before,
+      intervals: pollIntervals,
+      wait,
+      poll: () => fetchTrustedSnapshot(token, user),
+    });
 
-    // 通过 localStorage 通知其他标签页
+    if (abortController.signal.aborted) return null;
+    verificationAbortRef.current = null;
+
+    if (!activation) {
+      setPaymentSyncStatus("timeout");
+      setPaymentSyncMessage("Checkout returned. Access may take a moment. Refresh if needed.");
+      return null;
+    }
+
+    setPaymentSyncStatus("synced");
+    setPaymentSyncMessage(activation.credits_added
+      ? `Credits updated: +${activation.credits_added}`
+      : "Subscription access updated.");
+    const hideTimer = setTimeout(() => {
+      setPaymentSyncStatus("idle");
+      setPaymentSyncMessage(null);
+    }, 3000);
+    pollTimersRef.current.push(hideTimer);
+
     localStorage.setItem("kindreply_refresh_credits", Date.now().toString());
-    setTimeout(() => {
+    const refreshSignalTimer = setTimeout(() => {
       localStorage.removeItem("kindreply_refresh_credits");
     }, 100);
-  }, [fetchCredits]);
+    pollTimersRef.current.push(refreshSignalTimer);
+    return activation;
+  }, [user, token, fetchTrustedSnapshot]);
 
   const value: AuthContextType = {
     user,
@@ -348,7 +389,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     getLoginUrl,
     fetchCredits,
     refreshCredits,
-    syncCreditsAfterPayment,
+    getTrustedEntitlementSnapshot,
+    verifyCheckoutActivation,
     clearPaymentSyncStatus,
     isLoggedIn: !!user,
   };

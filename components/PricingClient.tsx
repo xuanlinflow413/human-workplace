@@ -3,18 +3,15 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Coins, Crown, Loader2, Sparkles } from "lucide-react";
 import { useAnalytics } from "@/lib/analytics";
+import { useAuth } from "@/lib/AuthContext";
 import { createCheckoutSession, CHECKOUT_API_BASE, getCheckoutUserId, getLoginUrl, type CheckoutPlanId } from "@/lib/checkout";
+import { createVerifiedCheckoutRedirect } from "@/lib/postCheckoutVerification";
 
 type CheckoutPlan = CheckoutPlanId;
 
 const planDetails: Record<CheckoutPlan, { name: string; price: string }> = {
   plan_kindreply_jobpack: { name: "Reply Pack", price: "$4.99" },
   plan_kindreply_pro: { name: "KindReply Pro", price: "$9.99" },
-};
-
-type StoredUser = {
-  id?: string;
-  email?: string;
 };
 
 const jobPackFeatures = [
@@ -37,58 +34,28 @@ const replyPackUseCases = [
   ["Small business", "Protect trust when replying to negative reviews, apology requests, and service issues."],
 ];
 
-function getStoredUser(): StoredUser | null {
-  try {
-    const raw = window.localStorage.getItem("kindreply_user");
-    return raw ? (JSON.parse(raw) as StoredUser) : null;
-  } catch {
-    return null;
-  }
-}
-
 function buildLoginHref(returnUrl = "https://kindreply.co/pricing/") {
   return `${CHECKOUT_API_BASE}/api/auth/google?returnUrl=${encodeURIComponent(returnUrl)}`;
-}
-
-function getInitialSignedInState() {
-  if (typeof window === "undefined") return false;
-  return Boolean(getCheckoutUserId(getStoredUser()));
-}
-
-function getInitialLoginHref() {
-  if (typeof window === "undefined") return buildLoginHref();
-  return buildLoginHref(window.location.href);
 }
 
 export default function PricingClient() {
   const [loadingPlan, setLoadingPlan] = useState<CheckoutPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isSignedIn] = useState(getInitialSignedInState);
-  const [loginHref] = useState(getInitialLoginHref);
-  const { trackCheckoutStarted, trackCheckoutSuccess, trackEntitlementActivated, trackLoginStart } = useAnalytics();
+  const [hydrated, setHydrated] = useState(false);
+  const { user: authenticatedUser, token, getTrustedEntitlementSnapshot } = useAuth();
+  const { trackCheckoutStarted, trackLoginStart } = useAnalytics();
+  const isSignedIn = hydrated && Boolean(authenticatedUser && token);
+  const loginHref = buildLoginHref();
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("checkout") !== "success") return;
-
-    const rawPlanId = params.get("plan") || params.get("plan_id") || "plan_kindreply_jobpack";
-    const planId = rawPlanId in planDetails ? (rawPlanId as CheckoutPlan) : "plan_kindreply_jobpack";
-    const eventKey = `kindreply_checkout_success_tracked_${planId}_${window.location.search}`;
-    if (window.sessionStorage.getItem(eventKey)) return;
-    window.sessionStorage.setItem(eventKey, "1");
-
-    const plan = planDetails[planId];
-
-    trackCheckoutSuccess(planId, plan.name);
-    trackEntitlementActivated(planId, plan.name);
-  }, [trackCheckoutSuccess, trackEntitlementActivated]);
+    queueMicrotask(() => setHydrated(true));
+  }, []);
 
   const startCheckout = async (planId: CheckoutPlan) => {
     const plan = planDetails[planId];
-    const user = getStoredUser();
-    const userId = getCheckoutUserId(user);
+    const userId = getCheckoutUserId(authenticatedUser);
 
-    if (!userId) {
+    if (!userId || !token) {
       trackLoginStart("pricing_checkout");
       window.location.href = getLoginUrl(window.location.href);
       return;
@@ -99,13 +66,19 @@ export default function PricingClient() {
     setError(null);
 
     try {
-      const checkoutUrl = await createCheckoutSession({
+      await createVerifiedCheckoutRedirect({
+        storage: window.sessionStorage,
+        getBaseline: getTrustedEntitlementSnapshot,
         planId,
-        userId,
-        successUrl: `${window.location.origin}/pricing/?checkout=success&plan=${encodeURIComponent(planId)}`,
-        cancelUrl: `${window.location.origin}/pricing/?checkout=cancel`,
+        planName: plan.name,
+        createSession: () => createCheckoutSession({
+          planId,
+          userId,
+          successUrl: `${window.location.origin}/pricing/?checkout=success&plan=${encodeURIComponent(planId)}`,
+          cancelUrl: `${window.location.origin}/pricing/?checkout=cancel`,
+        }),
+        navigate: (checkoutUrl) => window.location.assign(checkoutUrl),
       });
-      window.location.assign(checkoutUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error");
     } finally {

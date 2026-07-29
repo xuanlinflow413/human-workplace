@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Copy, Check, RefreshCw, Trash2, Sparkles, Loader2, Coins, LogIn, DollarSign, TrendingUp, MessageSquare, Palette, Shield, Clock, Zap, CheckCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAnalytics } from "@/lib/analytics";
@@ -18,6 +18,7 @@ const toneOptions = [
 export default function SalaryNegotiationTool() {
   const [currentOffer, setCurrentOffer] = useState<string>("");
   const [desiredSalary, setDesiredSalary] = useState<string>("");
+  const [desiredSalaryTouched, setDesiredSalaryTouched] = useState(false);
   const [reason, setReason] = useState("");
   const [tone, setTone] = useState("professional");
   const [output, setOutput] = useState("");
@@ -28,31 +29,8 @@ export default function SalaryNegotiationTool() {
   const outputRef = useRef<HTMLDivElement>(null);
 
   // 使用统一的 auth hook
-  const { user, getLoginUrl, isPro, subscription, creditsBalance, refreshCredits, syncCreditsAfterPayment, paymentSyncStatus, paymentSyncMessage } = useAuth();
-  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked, trackCheckoutSuccess, trackEntitlementActivated } = useAnalytics();
-
-  // 支付成功后自动刷新 credits（URL 参数 checkout=success）
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("checkout") === "success") {
-      const planId = params.get("plan") || "unknown";
-      const planName = params.get("plan_name") || "unknown";
-      trackCheckoutSuccess(planId, planName);
-      trackEntitlementActivated(planId, planName);
-      const beforeBalance = creditsBalance ?? Number(localStorage.getItem("kindreply_credits") || "0");
-      console.log('[SalaryNegotiationTool] checkout success detected, beforeBalance =', beforeBalance);
-      syncCreditsAfterPayment(beforeBalance);
-      // 延迟清理 URL 参数，避免中断轮询逻辑
-      const cleanupTimer = setTimeout(() => {
-        const url = new URL(window.location.href);
-        url.searchParams.delete("checkout");
-        window.history.replaceState({}, "", url.toString());
-        console.log('[SalaryNegotiationTool] URL cleaned up');
-      }, 25000); // 25秒后清理，确保长轮询完成
-      return () => clearTimeout(cleanupTimer);
-    }
-  }, [syncCreditsAfterPayment, creditsBalance, trackCheckoutSuccess, trackEntitlementActivated]);
+  const { user, getLoginUrl, isPro, subscription, creditsBalance, refreshCredits, paymentSyncStatus, paymentSyncMessage } = useAuth();
+  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked } = useAnalytics();
 
   const handleBuyCredits = useCallback(() => {
     trackBuyCreditsClicked("salary_negotiation_header", "one_time");
@@ -115,7 +93,7 @@ export default function SalaryNegotiationTool() {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [currentOffer, desiredSalary, reason, tone, user?.id, refreshCredits, trackGenerateClicked]);
+  }, [currentOffer, desiredSalary, reason, tone, user, refreshCredits, trackGenerateClicked]);
 
   const handleRegenerate = useCallback(async () => {
     if (!user) return;
@@ -258,7 +236,7 @@ export default function SalaryNegotiationTool() {
           </div>
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
-              Desired Salary
+              Desired Salary — <span className="text-red-700">required</span>
             </label>
             <div className="relative">
               <TrendingUp className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -266,10 +244,20 @@ export default function SalaryNegotiationTool() {
                 type="number"
                 value={desiredSalary}
                 onChange={(e) => setDesiredSalary(e.target.value)}
+                onBlur={() => setDesiredSalaryTouched(true)}
                 placeholder="105000"
-                className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-stone-300"
+                required
+                aria-required="true"
+                aria-invalid={desiredSalaryTouched && !desiredSalary}
+                aria-describedby={desiredSalaryTouched && !desiredSalary ? "desired-salary-error" : undefined}
+                className={`w-full rounded-xl border bg-card pl-9 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-stone-300 ${desiredSalaryTouched && !desiredSalary ? "border-red-700" : "border-border"}`}
               />
             </div>
+            {desiredSalaryTouched && !desiredSalary ? (
+              <p id="desired-salary-error" className="mt-2 text-xs text-red-700" role="alert">
+                Enter a target salary to generate a negotiation draft.
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -424,7 +412,7 @@ export default function SalaryNegotiationTool() {
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    <span>Copied!</span>
+                    <span>Copied.</span>
                   </>
                 ) : (
                   <>

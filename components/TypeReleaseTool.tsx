@@ -1,20 +1,43 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+
+const focusableSelector = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function getFocusableElements(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+    (element) => element.getClientRects().length > 0,
+  );
+}
 
 export default function TypeReleaseTool() {
   const [text, setText] = useState("");
   const [isReleased, setIsReleased] = useState(false);
   const [isDissolving, setIsDissolving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleRelease = useCallback(() => {
     if (!text.trim() || isDissolving) return;
+    setConfirmOpen(true);
+  }, [text, isDissolving]);
+
+  const confirmRelease = useCallback(() => {
+    setConfirmOpen(false);
     setIsDissolving(true);
     setTimeout(() => {
       setIsDissolving(false);
       setIsReleased(true);
     }, 1500);
-  }, [text, isDissolving]);
+  }, []);
 
   const handleClear = useCallback(() => {
     setText("");
@@ -23,6 +46,50 @@ export default function TypeReleaseTool() {
   }, []);
 
   const hasText = text.trim().length > 0;
+
+  useEffect(() => {
+    if (!confirmOpen) return;
+
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+
+    (cancelButtonRef.current || dialog)?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setConfirmOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusableElements = getFocusableElements(dialog);
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey && (activeElement === firstElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (activeElement === lastElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [confirmOpen]);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -87,6 +154,23 @@ export default function TypeReleaseTool() {
           <p className="text-lg text-muted-foreground italic leading-relaxed">
             You don&apos;t have to send every thought to let it leave your body.
           </p>
+        </div>
+      )}
+
+      {confirmOpen && (
+        <div className="editorial-modal-veil" role="presentation" onMouseDown={() => setConfirmOpen(false)}>
+          <div ref={dialogRef} className="editorial-modal" role="alertdialog" aria-modal="true" aria-labelledby="release-title" aria-describedby="release-description" tabIndex={-1} onMouseDown={(event) => event.stopPropagation()}>
+            <div className="editorial-modal-head">
+              <h2 id="release-title">Release these words?</h2>
+            </div>
+            <div className="editorial-modal-body">
+              <p id="release-description">This clears the text from your browser. It cannot be recovered.</p>
+            </div>
+            <div className="editorial-modal-foot">
+              <button ref={cancelButtonRef} type="button" className="editorial-button editorial-button-ghost" onClick={() => setConfirmOpen(false)}>Keep writing</button>
+              <button type="button" className="editorial-button editorial-button-danger" onClick={confirmRelease}>Release</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

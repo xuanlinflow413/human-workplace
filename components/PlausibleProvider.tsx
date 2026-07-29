@@ -12,7 +12,7 @@ export default function AnalyticsProvider({ children }: AnalyticsProviderProps) 
       <Script
         defer
         data-domain="kindreply.co"
-        src="https://plausible.io/js/script.outbound-links.js"
+        src="https://plausible.shipsolo.io/js/script.outbound-links.js"
         strategy="afterInteractive"
       />
       {children}

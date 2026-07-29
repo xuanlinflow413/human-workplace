@@ -45,31 +45,8 @@ export default function CoverLetterTool() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // 使用统一的 auth hook
-  const { user, getLoginUrl, isPro, subscription, creditsBalance, refreshCredits, syncCreditsAfterPayment, paymentSyncStatus, paymentSyncMessage } = useAuth();
-  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked, trackCheckoutSuccess, trackEntitlementActivated } = useAnalytics();
-
-  // 支付成功后自动刷新 credits（URL 参数 checkout=success）
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("checkout") === "success") {
-      const planId = params.get("plan") || "unknown";
-      const planName = params.get("plan_name") || "unknown";
-      trackCheckoutSuccess(planId, planName);
-      trackEntitlementActivated(planId, planName);
-      const beforeBalance = creditsBalance ?? Number(localStorage.getItem("kindreply_credits") || "0");
-      console.log('[CoverLetterTool] checkout success detected, beforeBalance =', beforeBalance);
-      syncCreditsAfterPayment(beforeBalance);
-      // 延迟清理 URL 参数，避免中断轮询逻辑
-      const cleanupTimer = setTimeout(() => {
-        const url = new URL(window.location.href);
-        url.searchParams.delete("checkout");
-        window.history.replaceState({}, "", url.toString());
-        console.log('[CoverLetterTool] URL cleaned up');
-      }, 25000); // 25秒后清理，确保长轮询完成
-      return () => clearTimeout(cleanupTimer);
-    }
-  }, [syncCreditsAfterPayment, creditsBalance, trackCheckoutSuccess, trackEntitlementActivated]);
+  const { user, getLoginUrl, isPro, subscription, creditsBalance, refreshCredits, paymentSyncStatus, paymentSyncMessage } = useAuth();
+  const { trackGenerateClicked, trackRegenerateClicked, trackBuyCreditsClicked } = useAnalytics();
 
   const handleBuyCredits = useCallback(() => {
     trackBuyCreditsClicked("cover_letter_header", "one_time");
@@ -136,7 +113,7 @@ export default function CoverLetterTool() {
         outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
-  }, [jd, userDetail, tone, userName, user?.id, refreshCredits, trackGenerateClicked]);
+  }, [jd, userDetail, tone, userName, user, refreshCredits, trackGenerateClicked]);
 
   const handleRegenerate = useCallback(async () => {
     if (!user) return;

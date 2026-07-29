@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/AuthContext";
 import PlausibleProvider from "@/components/PlausibleProvider";
+import PostCheckoutTracker from "@/components/PostCheckoutTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kindreply.co"),
@@ -136,8 +137,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen antialiased">
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <PlausibleProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <PostCheckoutTracker />
+            <div id="main-content">{children}</div>
+          </AuthProvider>
         </PlausibleProvider>
       </body>
     </html>

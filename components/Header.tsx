@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Menu, X, Heart, Coins, LogIn, LogOut, ChevronDown, CreditCard } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Coins, LogIn, LogOut, ChevronDown, CreditCard } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAnalytics } from "@/lib/analytics";
 
@@ -10,6 +11,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   const { user, getLoginUrl, logout, isPro, creditsBalance } = useAuth();
   const { trackLoginClicked, trackBuyCreditsClicked } = useAnalytics();
@@ -25,61 +27,77 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    queueMicrotask(() => {
+      setMobileOpen(false);
+      setUserMenuOpen(false);
+    });
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, []);
+
   const handleLogout = useCallback(() => {
     logout();
     setUserMenuOpen(false);
   }, [logout]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity">
-          <Heart className="h-5 w-5 text-stone-500" fill="currentColor" />
+    <header className="editorial-header">
+      <div className="editorial-shell editorial-header-row">
+        <Link href="/" className="editorial-brand">
+          <span className="editorial-seal" aria-hidden="true" />
           <span>KindReply</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="/tools/email-reply-generator/" className="hover:text-foreground transition-colors">
+        <nav className="editorial-nav" aria-label="Primary navigation">
+          <Link href="/tools/email-reply-generator/">
             Reply Generator
           </Link>
-          <Link href="/tools/customer-service-reply-generator/" className="hover:text-foreground transition-colors">
+          <Link href="/tools/customer-service-reply-generator/">
             Customer Support
           </Link>
-          <Link href="/type-and-release/" className="hover:text-foreground transition-colors">
+          <Link href="/type-and-release/">
             Type &amp; Release
           </Link>
-          <Link href="/pricing/" className="hover:text-foreground transition-colors">
+          <Link href="/pricing/">
             Pricing
           </Link>
-          <Link href="/workplace/" className="text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors border-l border-border pl-4">
+          <Link href="/workplace/">
             Workplace
-          </Link>
-          <Link href="/salary-negotiation-generator/" className="text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors border-l border-border pl-4">
-            Salary
           </Link>
         </nav>
 
         {/* Auth Section */}
-        <div className="flex items-center gap-3">
+        <div className="editorial-head-actions">
           {user ? (
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-sm hover:bg-muted transition-colors"
+                className="editorial-account"
+                aria-expanded={userMenuOpen}
               >
                 {isPro && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wide">
+                  <span className="editorial-chip editorial-chip-pro">
                     👑 PRO
                   </span>
                 )}
-                <span className="max-w-[120px] truncate text-muted-foreground">{user.email}</span>
+                <span className="editorial-account-email">{user.email}</span>
                 {isPro && creditsBalance !== null && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">
+                  <span className="editorial-chip editorial-chip-credits" role="meter" aria-valuemin={0} aria-valuemax={300} aria-valuenow={creditsBalance}>
                     <span>👑 PRO · {creditsBalance} Credits</span>
                   </span>
                 )}
                 {!isPro && creditsBalance !== null && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">
+                  <span className="editorial-chip editorial-chip-credits" role="meter" aria-valuemin={0} aria-valuemax={10} aria-valuenow={creditsBalance}>
                     <Coins className="h-3 w-3" />
                     {creditsBalance}
                   </span>
@@ -88,7 +106,7 @@ export default function Header() {
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg py-2">
+                <div className="editorial-account-menu">
                   <div className="px-4 py-2 border-b border-border">
                     <p className="text-sm font-medium text-foreground truncate">{user.email}</p>
                     {isPro && creditsBalance !== null && (
@@ -129,7 +147,7 @@ export default function Header() {
                 trackLoginClicked("header");
                 window.location.href = getLoginUrl();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-foreground/90 transition-colors"
+              className="editorial-signin"
             >
               <LogIn className="h-3 w-3" />
               Sign in
@@ -138,65 +156,72 @@ export default function Header() {
         </div>
 
         <button
-          className="md:hidden p-2 text-muted-foreground hover:text-foreground"
+          className="editorial-menu-toggle"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-controls="mobile-navigation"
+          aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          Menu
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden border-t border-border bg-background px-4 py-4 space-y-3">
+      <nav id="mobile-navigation" className={`editorial-drawer${mobileOpen ? " is-open" : ""}`} aria-label="Mobile navigation" hidden={!mobileOpen}>
+        <div className="editorial-shell editorial-drawer-inner">
           <Link
             href="/tools/email-reply-generator/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Reply Generator
           </Link>
           <Link
             href="/tools/customer-service-reply-generator/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Customer Support
           </Link>
           <Link
             href="/type-and-release/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Type &amp; Release
           </Link>
           <Link
             href="/pricing/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Pricing
           </Link>
           <Link
             href="/workplace/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Workplace
           </Link>
           <Link
             href="/salary-negotiation-generator/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             Salary Negotiation
           </Link>
           <Link
             href="/about/"
-            className="block text-sm font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setMobileOpen(false)}
           >
             About
           </Link>
+          {!user && (
+            <button
+              type="button"
+              className="editorial-drawer-auth"
+              onClick={() => {
+                trackLoginClicked("header_mobile");
+                window.location.href = getLoginUrl();
+              }}
+            >
+              Sign in
+            </button>
+          )}
           {user && (
             <>
               <div className="border-t border-border pt-3">
@@ -228,7 +253,7 @@ export default function Header() {
             </>
           )}
         </div>
-      )}
+      </nav>
     </header>
   );
 }

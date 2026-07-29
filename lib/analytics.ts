@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
+import {
+  buildCheckoutEventProps,
+  CHECKOUT_RETURN_EVENT,
+  type VerifiedActivation,
+} from "@/lib/postCheckoutVerification";
 
 declare global {
   interface Window {
@@ -12,6 +17,7 @@ type PlausibleEvent =
   | "CTA Click"
   | "Login Start"
   | "Checkout Start"
+  | typeof CHECKOUT_RETURN_EVENT
   | "Checkout Success"
   | "Entitlement Activated"
   | "Generate Click"
@@ -64,17 +70,25 @@ export function useAnalytics() {
     trackEvent("Checkout Start", { plan_id: planId, plan_name: planName, price, location });
   }, []);
 
-  const trackCheckoutSuccess = useCallback((planId: string, planName: string) => {
-    trackEvent("Checkout Success", { plan_id: planId, plan_name: planName });
+  const trackCheckoutReturn = useCallback((props: Record<string, unknown>) => {
+    trackEvent(CHECKOUT_RETURN_EVENT, buildCheckoutEventProps(props));
   }, []);
 
-  const trackEntitlementActivated = useCallback((planId: string, planName: string, creditsAdded?: number) => {
-    trackEvent("Entitlement Activated", { plan_id: planId, plan_name: planName, credits_added: creditsAdded });
+  const trackVerifiedCheckoutEvents = useCallback((
+    planId: string,
+    planName: string,
+    activation: VerifiedActivation,
+    claims: { checkoutSuccess: boolean; entitlementActivated: boolean },
+  ) => {
+    const props = buildCheckoutEventProps({
+      plan_id: planId,
+      plan_name: planName,
+      verification_kind: activation.verification_kind,
+      credits_added: activation.credits_added,
+    });
+    if (claims.checkoutSuccess) trackEvent("Checkout Success", props);
+    if (claims.entitlementActivated) trackEvent("Entitlement Activated", props);
   }, []);
-
-  const trackSubscriptionStarted = useCallback((planId: string, planName: string) => {
-    trackEntitlementActivated(planId, planName);
-  }, [trackEntitlementActivated]);
 
   return {
     trackCtaClick,
@@ -86,8 +100,7 @@ export function useAnalytics() {
     trackCopySuccess,
     trackBuyCreditsClicked,
     trackCheckoutStarted,
-    trackCheckoutSuccess,
-    trackEntitlementActivated,
-    trackSubscriptionStarted,
+    trackCheckoutReturn,
+    trackVerifiedCheckoutEvents,
   };
 }

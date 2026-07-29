@@ -35,7 +35,7 @@ export default function WorkplaceSeoPage({ config }: { config: WorkplaceSeoPageC
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <section className="px-4 pt-16 pb-12 md:pt-24 md:pb-16">
+        <section data-testid="workplace-seo-hero" className="px-4 pt-16 pb-12 md:pt-24 md:pb-16">
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-center text-xs font-medium text-muted-foreground mb-6">
               <FileText className="h-3.5 w-3.5 shrink-0 text-stone-400" />

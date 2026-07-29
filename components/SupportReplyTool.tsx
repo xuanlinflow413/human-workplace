@@ -279,7 +279,7 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? "Copied." : "Copy"}
               </button>
               <button
                 onClick={() => generateReply(true)}
