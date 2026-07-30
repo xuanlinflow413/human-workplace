@@ -217,7 +217,7 @@ export default function CaseWorkbench({ defaultScenario = "complaint" }: Props) 
           <input value={orderAmount} onChange={(event) => setOrderAmount(event.target.value)} placeholder="e.g. USD 79.00" className={`${fieldClass} mt-2`} />
         </label>
         <label className="text-sm font-medium text-foreground">Maximum resolution available <span className="font-normal text-muted-foreground">(optional)</span>
-          <input value={availableResolution} onChange={(event) => setAvailableResolution(event.target.value)} placeholder="e.g. replacement or up to 20% credit" className={`${fieldClass} mt-2`} />
+          <input value={availableResolution} onChange={(event) => setAvailableResolution(event.target.value)} placeholder="e.g. replacement or 20% credit" className={`${fieldClass} mt-2`} />
         </label>
       </div>
 

@@ -152,6 +152,7 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
   };
 
   const canGenerate = incomingMessage.trim().length > 0 && !isLoading;
+  const selectedToneOption = toneOptions.find((option) => option.value === tone) ?? toneOptions[0];
 
   return (
     <div className="space-y-5">
@@ -229,11 +230,30 @@ export default function SupportReplyTool({ context }: SupportReplyToolProps) {
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-stone-300"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-foreground mb-2">
+        <div className="sm:hidden">
+          <label htmlFor="support-reply-tone-mobile" className="mb-2 block text-sm font-medium text-foreground">
             Tone
           </label>
           <select
+            id="support-reply-tone-mobile"
+            value={tone}
+            onChange={(event) => setTone(event.target.value)}
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-stone-300"
+          >
+            {toneOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs text-muted-foreground">{selectedToneOption.description}</p>
+        </div>
+        <div className="hidden sm:block">
+          <label htmlFor="support-reply-tone-desktop" className="mb-2 block text-sm font-medium text-foreground">
+            Tone
+          </label>
+          <select
+            id="support-reply-tone-desktop"
             value={tone}
             onChange={(event) => setTone(event.target.value)}
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-stone-300"
